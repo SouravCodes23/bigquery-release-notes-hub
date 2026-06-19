@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub & Social Compiler</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --surface-color: rgba(17, 24, 39, 0.6);
+            --surface-hover: rgba(31, 41, 55, 0.7);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --surface-border-hover: rgba(59, 130, 246, 0.5);
+            
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #60a5fa, #3b82f6, #8b5cf6);
+            
+            --type-feature: #10b981;
+            --type-feature-bg: rgba(16, 185, 129, 0.1);
+            --type-feature-border: rgba(16, 185, 129, 0.25);
+            
+            --type-announcement: #3b82f6;
+            --type-announcement-bg: rgba(59, 130, 246, 0.1);
+            --type-announcement-border: rgba(59, 130, 246, 0.25);
+            
+            --type-change: #f59e0b;
+            --type-change-bg: rgba(245, 158, 11, 0.1);
+            --type-change-border: rgba(245, 158, 11, 0.25);
+            
+            --type-deprecation: #ef4444;
+            --type-deprecation-bg: rgba(239, 68, 68, 0.1);
+            --type-deprecation-border: rgba(239, 68, 68, 0.25);
+            
+            --type-issue: #ec4899;
+            --type-issue-bg: rgba(236, 72, 153, 0.1);
+            --type-issue-border: rgba(236, 72, 153, 0.25);
+
+            --type-breaking: #f43f5e;
+            --type-breaking-bg: rgba(244, 63, 94, 0.1);
+            --type-breaking-border: rgba(244, 63, 94, 0.25);
+            
+            --type-other: #a855f7;
+            --type-other-bg: rgba(168, 85, 247, 0.1);
+            --type-other-border: rgba(168, 85, 247, 0.25);
+            
+            --transition-speed: 0.3s;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-bottom: 80px; /* space for floating action bar */
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--surface-border);
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(59, 130, 246, 0.3));
+        }
+
+        .title-container h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .title-container p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.2rem;
+        }
+
+        .action-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Buttons & Actions */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            color: var(--text-primary);
+            padding: 0.7rem 1.2rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(4px);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            border: none;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
+            background: linear-gradient(135deg, #7eb4fc, #4f8bf7, #9d71fa);
+        }
+
+        .btn-icon-only {
+            padding: 0.7rem;
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+        }
+
+        /* Controls Section (Search & Filter) */
+        .controls-section {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            padding: 1.2rem;
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(12px);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color var(--transition-speed);
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(10, 15, 25, 0.6);
+            border: 1px solid var(--surface-border);
+            padding: 0.75rem 1rem 0.75rem 2.8rem;
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            transition: all var(--transition-speed);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: rgba(10, 15, 25, 0.85);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .search-input:focus + .search-icon {
+            color: var(--accent-primary);
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.2rem;
+            border-radius: 50%;
+            display: none;
+            transition: color var(--transition-speed);
+        }
+
+        .clear-search-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+            scrollbar-width: thin;
+        }
+
+        .filter-tab {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--surface-border);
+            padding: 0.55rem 1rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+        }
+
+        .filter-tab:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .filter-tab.active {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Release Notes Grid */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+            .controls-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-tabs {
+                width: 100%;
+            }
+        }
+
+        /* Release Card */
+        .release-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .release-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: transparent;
+            transition: background var(--transition-speed);
+        }
+
+        .release-card:hover {
+            transform: translateY(-5px);
+            background: var(--surface-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .release-card.selected {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px var(--accent-primary), 0 12px 30px rgba(59, 130, 246, 0.15);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        /* Colored top indicator borders based on types */
+        .release-card[data-type="Feature"]::before { background: var(--type-feature); }
+        .release-card[data-type="Announcement"]::before { background: var(--type-announcement); }
+        .release-card[data-type="Change"]::before { background: var(--type-change); }
+        .release-card[data-type="Deprecation"]::before { background: var(--type-deprecation); }
+        .release-card[data-type="Issue"]::before { background: var(--type-issue); }
+        .release-card[data-type="Breaking"]::before { background: var(--type-breaking); }
+        .release-card[data-type="Other"]::before { background: var(--type-other); }
+
+        /* Card Header */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* Checkbox Selection */
+        .card-select-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+        }
+
+        .release-card.selected .card-select-btn {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .card-select-btn i {
+            color: #fff;
+            font-size: 0.7rem;
+            display: none;
+        }
+
+        .release-card.selected .card-select-btn i {
+            display: block;
+        }
+
+        /* Date Badge */
+        .date-badge {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* Type Badge */
+        .type-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.25rem 0.65rem;
+            border-radius: 30px;
+            border: 1px solid transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .release-card[data-type="Feature"] .type-badge {
+            color: var(--type-feature);
+            background: var(--type-feature-bg);
+            border-color: var(--type-feature-border);
+        }
+        .release-card[data-type="Announcement"] .type-badge {
+            color: var(--type-announcement);
+            background: var(--type-announcement-bg);
+            border-color: var(--type-announcement-border);
+        }
+        .release-card[data-type="Change"] .type-badge {
+            color: var(--type-change);
+            background: var(--type-change-bg);
+            border-color: var(--type-change-border);
+        }
+        .release-card[data-type="Deprecation"] .type-badge {
+            color: var(--type-deprecation);
+            background: var(--type-deprecation-bg);
+            border-color: var(--type-deprecation-border);
+        }
+        .release-card[data-type="Issue"] .type-badge {
+            color: var(--type-issue);
+            background: var(--type-issue-bg);
+            border-color: var(--type-issue-border);
+        }
+        .release-card[data-type="Breaking"] .type-badge {
+            color: var(--type-breaking);
+            background: var(--type-breaking-bg);
+            border-color: var(--type-breaking-border);
+        }
+        .release-card[data-type="Other"] .type-badge {
+            color: var(--type-other);
+            background: var(--type-other-bg);
+            border-color: var(--type-other-border);
+        }
+
+        .card-actions-quick {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .quick-action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 50%;
+            transition: all var(--transition-speed);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quick-action-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .quick-action-btn.tweet-btn:hover {
+            color: #1da1f2;
+            background: rgba(29, 161, 242, 0.1);
+        }
+
+        /* Card Content (HTML) */
+        .card-content {
+            flex-grow: 1;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            margin-bottom: 1.2rem;
+        }
+
+        .card-content p {
+            margin-bottom: 0.8rem;
+        }
+
+        .card-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-content a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--accent-primary);
+            transition: border-bottom-color var(--transition-speed);
+            font-weight: 500;
+        }
+
+        .card-content a:hover {
+            border-bottom-style: solid;
+        }
+
+        .card-content code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            color: #f43f5e;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .card-content ul, .card-content ol {
+            padding-left: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .card-content li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Card Footer */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 0.9rem;
+            margin-top: auto;
+        }
+
+        .doc-link {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 500;
+            transition: color var(--transition-speed);
+        }
+
+        .doc-link:hover {
+            color: var(--accent-primary);
+        }
+
+        /* Spinner Component */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border-left-color: var(--accent-primary);
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Full Screen Spinner / Loader overlay */
+        .loading-overlay {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5rem 0;
+            gap: 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(12px);
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1.2rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .empty-state h3 {
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Floating Bottom Action Bar */
+        .floating-action-bar {
+            position: fixed;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 50px;
+            padding: 0.8rem 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 15px rgba(59, 130, 246, 0.2);
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+        }
+
+        .floating-action-bar.visible {
+            bottom: 24px;
+        }
+
+        .selection-count {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .selection-count span {
+            background: var(--accent-primary);
+            color: #fff;
+            padding: 0.15rem 0.55rem;
+            border-radius: 20px;
+            margin-right: 0.4rem;
+            font-size: 0.8rem;
+        }
+
+        .floating-btn-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-floating-action {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            border-radius: 30px;
+        }
+
+        /* Tweet Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 580px;
+            padding: 2rem;
+            position: relative;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px rgba(59, 130, 246, 0.1);
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .modal-title i {
+            color: #1da1f2;
+        }
+
+        .close-modal-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color var(--transition-speed);
+        }
+
+        .close-modal-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Tweet Area */
+        .tweet-composer {
+            position: relative;
+            margin-bottom: 1.2rem;
+        }
+
+        .tweet-textarea {
+            width: 100%;
+            height: 160px;
+            background: rgba(10, 15, 25, 0.7);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            padding: 1rem;
+            resize: none;
+            outline: none;
+            transition: border-color var(--transition-speed);
+        }
+
+        .tweet-textarea:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .character-counter {
+            position: absolute;
+            bottom: 0.8rem;
+            right: 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color var(--transition-speed);
+        }
+
+        .character-counter.warning {
+            color: var(--type-change);
+        }
+
+        .character-counter.danger {
+            color: var(--type-deprecation);
+        }
+
+        /* Hashtags list */
+        .hashtags-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .hashtags-section p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .hashtags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .hashtag-chip {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-speed);
+        }
+
+        .hashtag-chip:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .hashtag-chip.active {
+            background: rgba(29, 161, 242, 0.15);
+            border-color: #1da1f2;
+            color: #1da1f2;
+            font-weight: 600;
+        }
+
+        /* Modal Footer Buttons */
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .btn-tweet-action {
+            background: #1da1f2;
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(29, 161, 242, 0.3);
+        }
+
+        .btn-tweet-action:hover {
+            background: #1a91da;
+            box-shadow: 0 6px 20px rgba(29, 161, 242, 0.45);
+        }
+
+        /* Toasts (Banner system) */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            z-index: 1100;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: rgba(15, 23, 42, 0.9);
+            border-left: 4px solid var(--accent-primary);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            color: var(--text-primary);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            backdrop-filter: blur(12px);
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast.visible {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left-color: var(--type-feature);
+        }
+
+        .toast.error {
+            border-left-color: var(--type-deprecation);
+        }
+
+        .toast.info {
+            border-left-color: var(--type-announcement);
+        }
+
+        .toast-body {
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .toast-icon {
+            font-size: 1.1rem;
+        }
+
+        .toast.success .toast-icon { color: var(--type-feature); }
+        .toast.error .toast-icon { color: var(--type-deprecation); }
+        .toast.info .toast-icon { color: var(--type-announcement); }
+
+        /* Animation when user copies text */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        
+        .pop-anim {
+            animation: pop 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <i class="fa-solid fa-cloud-bolt logo-icon"></i>
+                <div class="title-container">
+                    <h1>BigQuery Release Hub</h1>
+                    <p id="update-status">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Loading feed...</span>
+                    </p>
+                </div>
+            </div>
+            <div class="action-area">
+                <button class="btn" id="refresh-btn" onclick="fetchReleaseNotes(true)">
+                    <i class="fa-solid fa-arrows-rotate" id="refresh-icon"></i>
+                    <span>Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+            <!-- Search -->
+            <div class="search-container">
+                <input type="text" class="search-input" id="search-input" placeholder="Search update keyword, tables, schema..." oninput="handleSearchInput()">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <button class="clear-search-btn" id="clear-search" onclick="clearSearch()">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filter-tabs" id="filter-tabs">
+                <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">All Updates</button>
+                <button class="filter-tab" data-filter="Feature" onclick="setFilter('Feature')">Features</button>
+                <button class="filter-tab" data-filter="Announcement" onclick="setFilter('Announcement')">Announcements</button>
+                <button class="filter-tab" data-filter="Change" onclick="setFilter('Change')">Changes</button>
+                <button class="filter-tab" data-filter="Breaking" onclick="setFilter('Breaking')">Breaking</button>
+                <button class="filter-tab" data-filter="Deprecation" onclick="setFilter('Deprecation')">Deprecations</button>
+                <button class="filter-tab" data-filter="Issue" onclick="setFilter('Issue')">Issues</button>
+            </div>
+        </div>
+
+        <!-- Release Notes Grid -->
+        <div class="notes-grid" id="notes-grid">
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+                <p>Retrieving BigQuery release notes...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Bar for Selected Cards -->
+    <div class="floating-action-bar" id="floating-action-bar">
+        <div class="selection-count">
+            <span id="select-count-badge">0</span> item selected
+        </div>
+        <div class="floating-btn-group">
+            <button class="btn btn-primary btn-floating-action" onclick="openTweetModalForSelected()">
+                <i class="fa-brands fa-x-twitter"></i>
+                <span>Tweet Selection</span>
+            </button>
+            <button class="btn btn-floating-action" onclick="copySelectedText()">
+                <i class="fa-regular fa-copy"></i>
+                <span>Copy Text</span>
+            </button>
+            <button class="btn btn-floating-action" onclick="clearSelection()" style="background: transparent; border-color: transparent;">
+                <span>Deselect</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div class="modal-overlay" id="tweet-modal" onclick="closeTweetModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <span>Compile Post</span>
+                </h3>
+                <button class="close-modal-btn" onclick="closeTweetModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="tweet-composer">
+                <textarea class="tweet-textarea" id="tweet-text" oninput="updateCharCount()" placeholder="Draft your tweet here..."></textarea>
+                <div class="character-counter" id="char-counter">0 / 280</div>
+            </div>
+
+            <div class="hashtags-section">
+                <p>Toggle Suggested Hashtags</p>
+                <div class="hashtags-list" id="hashtags-list">
+                    <span class="hashtag-chip" onclick="toggleHashtag('#BigQuery', this)">#BigQuery</span>
+                    <span class="hashtag-chip" onclick="toggleHashtag('#GoogleCloud', this)">#GoogleCloud</span>
+                    <span class="hashtag-chip" onclick="toggleHashtag('#DataEngineering', this)">#DataEngineering</span>
+                    <span class="hashtag-chip" onclick="toggleHashtag('#GCP', this)">#GCP</span>
+                    <span class="hashtag-chip" onclick="toggleHashtag('#Analytics', this)">#Analytics</span>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn" onclick="copyTweetText()" id="copy-tweet-btn">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy Post</span>
+                </button>
+                <button class="btn btn-primary btn-tweet-action" onclick="postToTwitter()">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <span>Share on X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // Global variables state
+        let allNotes = [];
+        let filteredNotes = [];
+        let selectedNoteIds = new Set();
+        let currentFilter = 'all';
+        let currentSearchQuery = '';
+        let lastSelectedItemIdForTweet = null;
+        
+        // Hashtag configurations
+        let activeHashtags = new Set();
+
+        // Fetch release notes on load
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchReleaseNotes(false);
+        });
+
+        // Fetch API
+        async function fetchReleaseNotes(force = false) {
+            const refreshBtn = document.getElementById('refresh-btn');
+            const refreshIcon = document.getElementById('refresh-icon');
+            const statusText = document.querySelector('#update-status span');
+            
+            // Start spinner animation & disable button
+            if (refreshBtn) refreshBtn.disabled = true;
+            if (refreshIcon) refreshIcon.classList.add('fa-spin');
+            statusText.innerText = force ? 'Refreshing feed...' : 'Fetching release notes...';
+            
+            try {
+                const response = await fetch(`/api/release-notes${force ? '?force=true' : ''}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    allNotes = data.notes;
+                    
+                    // Show notification if it was forced
+                    if (force) {
+                        showToast('Feed refreshed successfully!', 'success');
+                    } else if (data.cached) {
+                        loggerLog('Loaded release notes from cache.');
+                    }
+                    
+                    // Show status warning if server returned cached data with a warning
+                    if (data.warning) {
+                        showToast(data.warning, 'error');
+                        statusText.innerHTML = `<span style="color: var(--type-deprecation);">${data.warning}</span>`;
+                    } else {
+                        statusText.innerText = `Updated: ${data.last_updated} ${data.cached ? '(Cached)' : ''}`;
+                    }
+
+                    // Reset selection on refresh
+                    clearSelection();
+                    
+                    // Apply current filters and search queries
+                    filterAndRenderNotes();
+                } else {
+                    showToast('Error: ' + (data.error || 'Failed to fetch release notes'), 'error');
+                    renderErrorState(data.error || 'Failed to fetch release notes from GCP feed.');
+                    statusText.innerText = 'Sync Error';
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Network error: Could not reach the server.', 'error');
+                renderErrorState('Network connection to backend server failed.');
+                statusText.innerText = 'Connection Error';
+            } finally {
+                // Stop spinner & enable button
+                if (refreshBtn) refreshBtn.disabled = false;
+                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+            }
+        }
+
+        // Render Error State inside Grid
+        function renderErrorState(message) {
+            const grid = document.getElementById('notes-grid');
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-solid fa-triangle-exclamation" style="color: var(--type-deprecation);"></i>
+                    <h3>Synchronization Failed</h3>
+                    <p>${message}</p>
+                    <button class="btn btn-primary" onclick="fetchReleaseNotes(true)" style="margin-top: 1rem;">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Retry Connection</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        // Search inputs
+        function handleSearchInput() {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search');
+            currentSearchQuery = input.value.toLowerCase().strip();
+            
+            if (currentSearchQuery) {
+                clearBtn.style.display = 'block';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+            
+            filterAndRenderNotes();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            currentSearchQuery = '';
+            document.getElementById('clear-search').style.display = 'none';
+            filterAndRenderNotes();
+        }
+
+        // Set Tab filter
+        function setFilter(filter) {
+            currentFilter = filter;
+            
+            // Toggle active classes on tabs
+            const tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-filter') === filter) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            filterAndRenderNotes();
+        }
+
+        // Filter notes data and render HTML cards
+        function filterAndRenderNotes() {
+            const grid = document.getElementById('notes-grid');
+            grid.innerHTML = ''; // Clear current contents
+            
+            filteredNotes = allNotes.filter(note => {
+                // Type Filter
+                const matchType = (currentFilter === 'all') || (note.type === currentFilter);
+                
+                // Search Keyword Filter
+                const matchSearch = !currentSearchQuery || 
+                    note.plain_text.toLowerCase().includes(currentSearchQuery) || 
+                    note.type.toLowerCase().includes(currentSearchQuery) ||
+                    note.date.toLowerCase().includes(currentSearchQuery);
+                    
+                return matchType && matchSearch;
+            });
+
+            if (filteredNotes.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <h3>No release notes match</h3>
+                        <p>Try refining your search keyword or selecting a different filter tab.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredNotes.forEach(note => {
+                const card = document.createElement('div');
+                card.className = `release-card ${selectedNoteIds.has(note.id) ? 'selected' : ''}`;
+                card.setAttribute('data-id', note.id);
+                card.setAttribute('data-type', note.type);
+                
+                // Allow card to toggle selection on click, except if clicking links or action buttons
+                card.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'A' || e.target.closest('a') || 
+                        e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+                        return; // Ignore selection toggle when clicking actions or links
+                    }
+                    toggleCardSelection(note.id);
+                });
+
+                // Generate badge labels and cards
+                const typeIcon = getTypeIcon(note.type);
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-meta">
+                            <div class="card-select-btn" title="Select for batch post">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <span class="date-badge">
+                                <i class="fa-regular fa-calendar"></i>
+                                ${note.date}
+                            </span>
+                        </div>
+                        <span class="type-badge">
+                            <i class="${typeIcon}"></i> ${note.type}
+                        </span>
+                    </div>
+                    
+                    <div class="card-content">
+                        ${note.content_html}
+                    </div>
+                    
+                    <div class="card-footer">
+                        <a href="${note.link}" class="doc-link" target="_blank" title="Open Google Cloud documentation">
+                            <span>Google Cloud Docs</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem;"></i>
+                        </a>
+                        <div class="card-actions-quick">
+                            <button class="quick-action-btn" onclick="copyCardText('${note.id}')" title="Copy text preview">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button class="quick-action-btn tweet-btn" onclick="openTweetModalForSingle('${note.id}')" title="Tweet this update">
+                                <i class="fa-brands fa-x-twitter"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Helper icons for types
+        function getTypeIcon(type) {
+            switch (type) {
+                case 'Feature': return 'fa-solid fa-star';
+                case 'Announcement': return 'fa-solid fa-bullhorn';
+                case 'Change': return 'fa-solid fa-pen-to-square';
+                case 'Breaking': return 'fa-solid fa-triangle-exclamation';
+                case 'Deprecation': return 'fa-solid fa-ban';
+                case 'Issue': return 'fa-solid fa-bug';
+                default: return 'fa-solid fa-circle-info';
+            }
+        }
+
+        // Card Selection Mechanics
+        function toggleCardSelection(id) {
+            if (selectedNoteIds.has(id)) {
+                selectedNoteIds.delete(id);
+            } else {
+                selectedNoteIds.add(id);
+            }
+            
+            // Toggle visual class on rendered card
+            const cardEl = document.querySelector(`.release-card[data-id="${id}"]`);
+            if (cardEl) {
+                cardEl.classList.toggle('selected');
+            }
+            
+            updateFloatingActionBar();
+        }
+
+        function clearSelection() {
+            selectedNoteIds.clear();
+            
+            // Remove classes from all rendered elements
+            const cards = document.querySelectorAll('.release-card');
+            cards.forEach(card => card.classList.remove('selected'));
+            
+            updateFloatingActionBar();
+        }
+
+        function updateFloatingActionBar() {
+            const bar = document.getElementById('floating-action-bar');
+            const countBadge = document.getElementById('select-count-badge');
+            const count = selectedNoteIds.size;
+            
+            if (count > 0) {
+                countBadge.innerText = count;
+                bar.classList.add('visible');
+            } else {
+                bar.classList.remove('visible');
+            }
+        }
+
+        // Copy plain text of a card
+        function copyCardText(id) {
+            const note = allNotes.find(n => n.id === id);
+            if (note) {
+                const textToCopy = `[${note.type}] ${note.plain_text}\n\nRead more: ${note.link}`;
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showToast('Copied update to clipboard!', 'success');
+                }).catch(err => {
+                    console.error('Could not copy text: ', err);
+                    showToast('Failed to copy text automatically.', 'error');
+                });
+            }
+        }
+
+        // Copy plain text of all selected cards
+        function copySelectedText() {
+            const selectedNotes = allNotes.filter(n => selectedNoteIds.has(n.id));
+            if (selectedNotes.length === 0) return;
+            
+            const compiledText = selectedNotes.map(note => {
+                return `📢 BigQuery Update (${note.date}):\n[${note.type}] ${note.plain_text}\n\nLink: ${note.link}`;
+            }).join('\n\n---\n\n');
+            
+            navigator.clipboard.writeText(compiledText).then(() => {
+                showToast(`Copied ${selectedNotes.length} updates to clipboard!`, 'success');
+                clearSelection();
+            }).catch(err => {
+                console.error(err);
+                showToast('Failed to copy compiled text.', 'error');
+            });
+        }
+
+        // Tweet Composers
+        function openTweetModalForSingle(id) {
+            lastSelectedItemIdForTweet = id;
+            const note = allNotes.find(n => n.id === id);
+            if (!note) return;
+            
+            // Build suggested draft under 280 chars
+            const prefix = `📢 BigQuery Update (${note.date}):\n[${note.type}] `;
+            const suffix = `\n\nRead more: ${note.link}`;
+            
+            // Character math: 280 limit
+            // Note: Twitter URLs count as 23 characters regardless of actual length.
+            // Let's account for this in character counting by mock-counting URL length as 23.
+            const urlLengthInTwitter = 23;
+            const estimatedSuffixLength = 2 + urlLengthInTwitter; // \n\n + URL placeholder
+            const placeholderHashtags = " #BigQuery #GCP";
+            
+            const availableForContent = 280 - prefix.length - estimatedSuffixLength - placeholderHashtags.length;
+            
+            let contentText = note.plain_text;
+            if (contentText.length > availableForContent) {
+                contentText = contentText.substring(0, availableForContent - 3) + "...";
+            }
+            
+            const defaultTweet = `${prefix}${contentText}${suffix}${placeholderHashtags}`;
+            
+            // Set text & show modal
+            document.getElementById('tweet-text').value = defaultTweet;
+            
+            // Setup hashtag chips state based on what's in text
+            initializeHashtagChips(defaultTweet);
+            
+            openModal();
+        }
+
+        function openTweetModalForSelected() {
+            lastSelectedItemIdForTweet = null; // Batch mode
+            const selectedNotes = allNotes.filter(n => selectedNoteIds.has(n.id));
+            if (selectedNotes.length === 0) return;
+            
+            // Compile list of links or titles
+            let tweetBody = `📢 Google BigQuery Release Updates:\n`;
+            
+            selectedNotes.forEach(note => {
+                tweetBody += `• [${note.type}] ${note.date}: ${note.plain_text.substring(0, 45)}...\n`;
+            });
+            
+            // Standardize links (since Twitter Web Intent handles link sharing, we can add the main doc link or first link)
+            const firstLink = selectedNotes[0].link;
+            tweetBody += `\nDocs: ${firstLink}\n#BigQuery #GoogleCloud`;
+            
+            document.getElementById('tweet-text').value = tweetBody;
+            initializeHashtagChips(tweetBody);
+            openModal();
+        }
+
+        function initializeHashtagChips(text) {
+            const chips = document.querySelectorAll('.hashtag-chip');
+            activeHashtags.clear();
+            
+            chips.forEach(chip => {
+                const hashtag = chip.innerText.trim();
+                if (text.includes(hashtag)) {
+                    chip.classList.add('active');
+                    activeHashtags.add(hashtag);
+                } else {
+                    chip.classList.remove('active');
+                }
+            });
+            
+            updateCharCount();
+        }
+
+        function toggleHashtag(hashtag, chipEl) {
+            const textarea = document.getElementById('tweet-text');
+            let text = textarea.value;
+            
+            if (activeHashtags.has(hashtag)) {
+                // Remove hashtag
+                // Find and replace the hashtag (with any preceding space)
+                const regex = new RegExp(`\\s*${hashtag}\\b`, 'g');
+                text = text.replace(regex, '').trim();
+                activeHashtags.delete(hashtag);
+                chipEl.classList.remove('active');
+            } else {
+                // Add hashtag
+                text = `${text.trim()} ${hashtag}`;
+                activeHashtags.add(hashtag);
+                chipEl.classList.add('active');
+            }
+            
+            textarea.value = text;
+            updateCharCount();
+        }
+
+        function openModal() {
+            document.getElementById('tweet-modal').classList.add('open');
+            updateCharCount();
+        }
+
+        function closeTweetModal(e) {
+            // Can be called with no arguments or by clicking overlay
+            document.getElementById('tweet-modal').classList.remove('open');
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById('tweet-text').value;
+            const counter = document.getElementById('char-counter');
+            
+            // Twitter character count rule:
+            // All links (http:// or https://) count as 23 characters.
+            // Let's perform a simple count replacing HTTP links with a 23-char placeholder.
+            const urlRegex = /https?:\/\/[^\s]+/g;
+            let twitterLength = text.length;
+            
+            const urls = text.match(urlRegex);
+            if (urls) {
+                urls.forEach(url => {
+                    twitterLength = twitterLength - url.length + 23;
+                });
+            }
+            
+            counter.innerText = `${twitterLength} / 280`;
+            
+            // Styling warning limits
+            counter.classList.remove('warning', 'danger');
+            if (twitterLength > 280) {
+                counter.classList.add('danger');
+            } else if (twitterLength > 255) {
+                counter.classList.add('warning');
+            }
+        }
+
+        function copyTweetText() {
+            const text = document.getElementById('tweet-text').value;
+            const copyBtn = document.getElementById('copy-tweet-btn');
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Tweet copied to clipboard!', 'success');
+                
+                // Add micro-animation
+                copyBtn.classList.add('pop-anim');
+                setTimeout(() => copyBtn.classList.remove('pop-anim'), 300);
+            }).catch(err => {
+                console.error(err);
+                showToast('Failed to copy text.', 'error');
+            });
+        }
+
+        function postToTwitter() {
+            const text = document.getElementById('tweet-text').value;
+            
+            // Check character count warning before posting
+            const urlRegex = /https?:\/\/[^\s]+/g;
+            let twitterLength = text.length;
+            const urls = text.match(urlRegex);
+            if (urls) {
+                urls.forEach(url => {
+                    twitterLength = twitterLength - url.length + 23;
+                });
+            }
+            
+            if (twitterLength > 280) {
+                if (!confirm("This tweet exceeds 280 characters and may get cut off on Twitter/X. Post anyway?")) {
+                    return;
+                }
+            }
+
+            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+            closeTweetModal();
+            showToast('Opening Twitter composer tab!', 'info');
+            
+            // Clear selection if we just tweeted selected items
+            if (lastSelectedItemIdForTweet === null) {
+                clearSelection();
+            }
+        }
+
+        // Toasts UI System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let iconClass = 'fa-circle-info';
+            if (type === 'success') iconClass = 'fa-circle-check';
+            if (type === 'error') iconClass = 'fa-triangle-exclamation';
+            
+            toast.innerHTML = `
+                <i class="fa-solid ${iconClass} toast-icon"></i>
+                <div class="toast-body">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Slide in
+            setTimeout(() => {
+                toast.classList.add('visible');
+            }, 10);
+            
+            // Slide out and remove
+            setTimeout(() => {
+                toast.classList.remove('visible');
+                setTimeout(() => {
+                    toast.remove();
+                }, 350);
+            }, 4000);
+        }
+
+        // Simple helper for debugging / logging
+        function loggerLog(msg) {
+            console.log(`[App]: ${msg}`);
+        }
+        
+        // Polyfill String.prototype.strip for older browsers or safety
+        if (!String.prototype.strip) {
+            String.prototype.strip = function() {
+                return this.trim();
+            };
+        }
+    </script>
+</body>
+</html>
